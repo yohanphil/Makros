@@ -763,10 +763,20 @@ function initHome(page){
 }
 /* About: quiet motion per section, in step with the rest of the site */
 function initAbout(page){
-  /* vision and mission slide in from either side and settle */
-  $$('.vmCard',page).forEach(function(c){var s=+c.getAttribute('data-side')||1;
-    gsap.from(c,{x:60*s,rotation:2*s,opacity:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:c,start:'top 88%',once:true}});
-    gsap.from($$('p',c),{y:18,opacity:0,duration:.8,ease:'power3.out',stagger:.1,delay:.25,scrollTrigger:{trigger:c,start:'top 88%',once:true}})});
+  /* vision: the statement rises, then the three outcomes turn into place like cube tiles */
+  var vv=$('.vmV',page);
+  if(vv){gsap.from($$('.vmLab,.vmBig,.vmSub',vv),{y:28,opacity:0,duration:.9,ease:'power3.out',stagger:.1,scrollTrigger:{trigger:vv,start:'top 80%',once:true}});
+    gsap.from($$('.vmTiles li',vv),{rotationX:-95,opacity:0,duration:1,ease:'back.out(1.5)',stagger:.14,clearProps:'transform,opacity',scrollTrigger:{trigger:$('.vmTiles',vv),start:'top 88%',once:true}})}
+  /* mission: as you scroll, the line crosses the three teams and the cube solves itself on the way to peace of mind */
+  var vm=$('.vmM',page);
+  if(vm){gsap.from($$('.vmLab,.vmBig',vm),{y:28,opacity:0,duration:.9,ease:'power3.out',stagger:.1,scrollTrigger:{trigger:vm,start:'top 80%',once:true}});
+    var cubes=$$('.bCube svg',vm),stops=$$('.bLine li',vm),peace=$('.bPeace',vm),fill=$('.bFill',vm),vert=window.matchMedia('(max-width:760px)').matches;
+    function show(p){var k=Math.min(3,Math.floor(p*4));cubes.forEach(function(s,i){s.style.opacity=i===k?1:0});
+      stops.forEach(function(li,i){var on=p>=(i*.333+.12);li.style.opacity=on?1:.35});peace.style.opacity=p>.97?1:.3;
+      fill.style.transform=vert?'scaleY('+p+')':'scaleX('+p+')'}
+    show(0);
+    ScrollTrigger.create({trigger:$('.bridge',vm),start:'top 78%',end:'bottom 40%',scrub:.4,onUpdate:function(s){show(s.progress)}});
+    gsap.from($$('.vmOut li',vm),{y:24,opacity:0,duration:.7,ease:'power3.out',stagger:.1,scrollTrigger:{trigger:$('.vmOut',vm),start:'top 90%',once:true}})}
   /* the five values turn into place like a row of the cube */
   var vals=$$('.valCard',page);
   if(vals.length)gsap.from(vals,{rotationX:-90,y:20,opacity:0,transformOrigin:'50% 0%',transformPerspective:700,duration:.95,ease:'back.out(1.4)',stagger:.1,clearProps:'transform,opacity',scrollTrigger:{trigger:vals[0],start:'top 88%',once:true}});

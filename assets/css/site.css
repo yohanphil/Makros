@@ -391,10 +391,39 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vals p{color:var(--ink2);font-size:16px}
 @media (max-width:1000px){.vals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.vals{grid-template-columns:minmax(0,1fr)}}
-.vm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:56px}
-.vm > div{border-radius:24px;padding:clamp(28px,4vw,56px)}
-.vm p.mid{margin-top:14px}
-@media (max-width:860px){.vm{grid-template-columns:minmax(0,1fr)}}
+.vm2{display:grid;gap:24px;margin-top:56px}
+.vm2 article{border-radius:28px;padding:clamp(28px,5vw,72px);position:relative;overflow:hidden}
+.vmLab{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--onDark)}
+.vmLab .dot{width:12px;height:12px;border-radius:3px}
+.vmBig{font-size:clamp(30px,4.4vw,64px);line-height:1.04;letter-spacing:-.025em;font-weight:600;margin-top:18px;max-width:18ch}
+.vmSub{margin-top:clamp(28px,4vw,48px);color:var(--onDark);font-size:17px}
+.vmTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;perspective:900px}
+.vmTiles li{border-radius:18px;padding:clamp(18px,2.4vw,30px) clamp(16px,2vw,26px);min-height:clamp(110px,12vw,170px);display:flex;align-items:flex-end;font-family:var(--f-display);font-weight:600;font-size:clamp(20px,2.2vw,32px);line-height:1.1;color:var(--ink);transform-origin:50% 0%}
+.vmTiles .tS{background:#57E3FF}.vmTiles .tV{background:#DDABFF}.vmTiles .tM{background:#40FFC6}
+.vmFull{margin-top:clamp(24px,3vw,36px);max-width:70ch;font-size:15px;line-height:1.6;color:var(--onDark2)}
+.vmM .vmFull{color:#D7D8FA}
+.vmM .vmLab{color:#E3E4FF}
+.bridge{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2.5vw,32px);margin-top:clamp(36px,5vw,64px)}
+.bEnd{display:grid;justify-items:center;gap:10px;text-align:center}
+.bEnd p{font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#E3E4FF}
+.bCube{position:relative;width:clamp(84px,9vw,128px);aspect-ratio:92/104}
+.bCube svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s}
+.bCube svg[data-cube=solved]{opacity:1}
+.bLine{position:relative;height:120px}
+.bTrack,.bFill{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:4px}
+.bTrack{background:rgba(255,255,255,.22)}
+.bFill{background:#40FFC6;transform-origin:0 50%;transform:scaleX(1)}
+.bLine ol{position:absolute;inset:0}
+.bLine li{position:absolute;left:var(--x);top:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font-size:clamp(13px,1.2vw,16px);font-weight:600;white-space:nowrap;margin-top:-9px}
+.bLine li i{width:18px;height:18px;border-radius:5px;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.18)}
+.bPeace{font-family:var(--f-display);font-size:clamp(22px,2.4vw,34px)!important;line-height:1.05;letter-spacing:-.01em!important;text-transform:none!important;color:#fff!important;font-weight:600}
+.vmOut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:clamp(30px,4vw,48px)}
+.vmOut li{background:rgba(255,255,255,.12);border-radius:16px;padding:18px 20px;font-size:clamp(16px,1.5vw,20px);color:#E3E4FF}
+.vmOut b{display:block;font-family:var(--f-display);font-size:clamp(24px,2.6vw,38px);font-weight:600;color:#fff;letter-spacing:-.02em;line-height:1.05;margin-bottom:4px}
+@media (max-width:760px){.vmTiles,.vmOut{grid-template-columns:minmax(0,1fr)}.vmTiles li{min-height:0}
+.bridge{grid-template-columns:minmax(0,1fr);justify-items:center}.bLine{width:72px;height:260px}
+.bTrack,.bFill{left:50%;right:auto;top:0;bottom:0;width:4px;height:auto;margin:0 0 0 -2px;transform-origin:50% 0}
+.bLine li{left:50%;top:var(--x);grid-auto-flow:column;align-items:center;transform:translateY(-50%);margin:0 0 0 -9px;justify-items:start}}
 /* contact */
 .cgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px;align-items:start}
 @media (max-width:960px){.cgrid{grid-template-columns:minmax(0,1fr)}}
