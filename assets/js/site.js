@@ -5,7 +5,8 @@ var RMQ=window.matchMedia('(prefers-reduced-motion: reduce)').matches,RM=false;
 var lastScroll=0;window.addEventListener('scroll',function(){lastScroll=performance.now()},{passive:true});
 var FINE=window.matchMedia('(pointer: fine)').matches;
 var G=!!(window.gsap&&window.ScrollTrigger);
-if(G)gsap.registerPlugin(ScrollTrigger);
+if(G){gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true})}
+var COARSE=!FINE;
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -113,7 +114,7 @@ var Cube=(function(){
     GEO={body:b,tile:t};return GEO}
   function view(host,opts){
     opts=opts||{};
-    var DPR=Math.min(window.devicePixelRatio||1,1.5);
+    var DPR=Math.min(window.devicePixelRatio||1,COARSE?1.25:1.5);
     var r;try{r=new THREE.WebGLRenderer({antialias:DPR<1.5,alpha:true,powerPreference:'high-performance'})}catch(e){return null}
     if(!r.getContext())return null;
     r.setPixelRatio(DPR);r.setClearColor(0,0);host.appendChild(r.domElement);
@@ -139,14 +140,16 @@ var Cube=(function(){
       if(z===-1)tile(g,'nz',new THREE.Vector3(0,0,-1),0,Math.PI);
       g.position.set(x,y,z);root.add(g);cubies.push(g);
     }
-    function fit(){var w=host.clientWidth,hh=host.clientHeight;if(!w||!hh)return;r.setSize(w,hh,false);cv.style.width='100%';cv.style.height='100%';var a=w/hh;cam.aspect=a;var R=opts.R||(w<700?3.3:2.75),t=Math.tan(cam.fov*Math.PI/360);DIST=a>=1?R/t:R/(t*a);placeCam();cam.updateProjectionMatrix()}
+    var fw=0,fh=0;function fit(){var w=host.clientWidth,hh=host.clientHeight;if(!w||!hh)return;
+      /* phones: the address bar sliding in and out changes the height a little; only redraw the canvas for real size changes */
+      if(w===fw&&Math.abs(hh-fh)<(COARSE?140:2))return;fw=w;fh=hh;r.setSize(w,hh,false);cv.style.width='100%';cv.style.height='100%';var a=w/hh;cam.aspect=a;var R=opts.R||(w<700?3.3:2.75),t=Math.tan(cam.fov*Math.PI/360);DIST=a>=1?R/t:R/(t*a);placeCam();cam.updateProjectionMatrix()}
     fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(host);else window.addEventListener('resize',fit);
     var tgx=0,tgy=0,rx=0,ry=0,ux=0,uy=0,vis=true,pop=-1,ex={spin:0,lift:0,scale:1,idle:0,scroll:0},ia=0;
     if(opts.tilt&&FINE&&!RM){var area=opts.tilt;area.addEventListener('pointermove',function(e){if(held)return;var b=area.getBoundingClientRect();tgy=((e.clientX-b.left)/b.width-.5)*.3;tgx=((e.clientY-b.top)/b.height-.5)*.16});area.addEventListener('pointerleave',function(){tgx=0;tgy=0})}
     if(window.IntersectionObserver)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(host);
     function draw(now){rx+=(tgx-rx)*.07;ry+=(tgy-ry)*.07;ia+=((ex.idle?1:0)-ia)*.03;var tt=now/1000;root.rotation.x=rx+ux+ex.scroll*.35+Math.sin(tt*.9)*.06*ia;root.rotation.y=ry+uy+ex.spin+ex.scroll*Math.PI*.5+Math.sin(tt*.6)*.28*ia;root.position.y=ex.lift+Math.sin(tt*1.5)*.14*ia;var s=1;if(pop>0){var t=(now-pop)/520;if(t<1)s=1+.07*Math.sin(Math.PI*t);else pop=-1}root.scale.setScalar(s*ex.scale);if(opts.tick)opts.tick(now);r.render(scene,cam)}
     var fr=0,held=false;cv.addEventListener('pointerdown',function(){held=true});window.addEventListener('pointerup',function(){held=false});
-    (function loop(now){fr++;if(vis&&!document.hidden&&host.offsetParent!==null&&(!opts.active||opts.active())&&(held||now-lastScroll>140||fr%2===0))draw(now);requestAnimationFrame(loop)})(0);
+    (function loop(now){fr++;if(vis&&!document.hidden&&(!opts.active||opts.active())&&(held||now-lastScroll>140||fr%2===0))draw(now);requestAnimationFrame(loop)})(0);
     /* turning rows by hand */
     var P=opts.play;
     if(P){
@@ -600,7 +603,7 @@ function opts(id,set){$$('#'+id+' button').forEach(function(b){b.addEventListene
 opts('indOpts',function(v){ind=v});opts('sizeOpts',function(v){size=v});
 
 /* ---------- leads ----------
-   Every form sends straight to the Makros hello inbox from our own server (mail.php), with FormSubmit as a backup.
+   Every form sends straight to the Makros hello inbox from our own server (mail.php). No third party service, so no spam route.
    The visitor never has to open their email app. */
 var CK={phone:'NDA5MCAwMDMgNzcgNDkr',hello:'bW9jLnNub2l0dWxvc3NvcmthbUBvbGxlaA==',dilshan:'bW9jLnNub2l0dWxvc3NvcmthbUBuYWhzbGlk',dimitri:'bW9jLnNub2l0dWxvc3NvcmthbUBpcnRpbWlk'};
 function ck(k){try{return atob(CK[k]).split('').reverse().join('')}catch(e){return ''}}
@@ -609,14 +612,13 @@ function sendLead(d){
   if(d._honey)return Promise.resolve('sent');
   var body={},k;for(k in d)if(d[k]&&k!=='_honey')body[k]=d[k];
   body.Page=(location.pathname.split('/').pop()||'home');
+  body._t=Math.round(performance.now()); /* time on page: bots post in the first second or two */
   function post(url,payload){var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},10000);
     return fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
       .then(function(r){clearTimeout(to);if(!r.ok)throw 0;return r.json()})}
   function ok(){try{localStorage.setItem('mkLead','1')}catch(e){}return 'sent'}
   /* first our own server, which mails the hello inbox directly; then FormSubmit as a backup; the visitor never has to send an email themselves */
   return post('mail.php',body).then(function(j){if(!j.ok)throw 0;return ok()})
-    .catch(function(){var fs={_subject:'Makros website lead: '+d.Name,_template:'table',_captcha:'false'};for(var x in body)fs[x]=body[x];
-      return post('https://formsubmit.co/ajax/'+LEAD_TO,fs).then(function(j){if(String(j.success)!=='true')throw 0;return ok()})})
     .catch(function(){return 'fail'});
 }
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;

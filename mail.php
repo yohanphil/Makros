@@ -22,6 +22,12 @@ if (!is_array($data)) $data = $_POST;
 /* bots fill the hidden field; we pretend it worked and drop it */
 if (!empty($data['_honey'])) out(true);
 
+/* posted within three seconds of the page opening: a bot, not a person */
+if (isset($data['_t']) && (int)$data['_t'] < 3000) out(true);
+
+/* links in the name, or a message full of links, are spam */
+if (preg_match('#https?://#i', $data['Name'] ?? '') || preg_match_all('#https?://#i', $data['Message'] ?? '') > 2) out(true);
+
 /* a light limit: five messages per address per ten minutes */
 $ip  = $_SERVER['REMOTE_ADDR'] ?? 'x';
 $dir = sys_get_temp_dir() . '/mks_rate';
