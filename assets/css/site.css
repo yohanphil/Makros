@@ -715,3 +715,10 @@ fieldset.field{border:0;margin:0;padding:0}
 .valCard{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 @media (hover:hover){.valCard:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(11,16,48,.08)}}
 @media (prefers-reduced-motion:reduce){.valCard{transition:none}.valCard:hover{transform:none}}
+
+/* save our contact: QR for computers, one tap button for phones */
+.vcRow{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:6px}
+.vcQr{width:164px;height:164px;background:#fff;border-radius:14px;padding:8px;flex:none}
+.vcTxt{display:grid;gap:12px;flex:1;min-width:180px}
+.vcTxt p{font-size:14px;margin:0}
+.vcTxt .btn{justify-self:start}
