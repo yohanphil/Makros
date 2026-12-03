@@ -1,9 +1,10 @@
 BEGIN:VCARD
 VERSION:3.0
-N:;Makros Solutions;;;
-FN:Makros Solutions
+N:Hotline;MKS
+FN:MKS Hotline
 ORG:Makros Solutions (Pvt) Ltd
-TEL;TYPE=WORK:+94773000904
+TEL:+94773000904
 EMAIL:hello@makrossolutions.com
 URL:https://makrossolutions.com
+URL:https://mks.lk
 END:VCARD

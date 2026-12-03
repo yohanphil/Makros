@@ -24,7 +24,7 @@ ErrorDocument 404 /404.html
 AddType text/vcard .vcf
 <IfModule mod_headers.c>
 <FilesMatch "\.vcf$">
-  Header set Content-Disposition "attachment; filename=\"Makros Solutions.vcf\""
+  Header set Content-Disposition "attachment; filename=\"MKS Hotline.vcf\""
 </FilesMatch>
 </IfModule>
 
